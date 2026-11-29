@@ -140,6 +140,7 @@ test("migration, submission, admin boundary, data lifecycle", async t => {
     assert.match(await noMatch.text(), /신청 내역이 없습니다/);
     const detail = await admin({ query: "?id=" + id });
     assert.match(detail.headers.get("cache-control"), /no-store/);
+    assert.equal(detail.headers.get("referrer-policy"), "same-origin");
     const html = await detail.text();
     assert.match(html, /&lt;script&gt;fictional/);
     assert.doesNotMatch(html, /<script>/);
