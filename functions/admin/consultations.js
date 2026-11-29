@@ -1,4 +1,5 @@
 import { authorizeAdmin } from "../_shared/admin-auth.js";
+import { adminKeyAvailable, adminSession, isAdminSession, verifyAdminKey } from "../_shared/admin-session.js";
 import { consultationExpiry } from "../_shared/retention.js";
 
 const path = "/admin/consultations";
@@ -17,7 +18,7 @@ const headers = {
 function page(title, content, status = 200) {
   return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
     escape(title) + '</title><style>body{font:16px system-ui;margin:2rem auto;padding:0 1rem;max-width:72rem;color:#24151f;background:#fffafc}nav,form{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end}nav{justify-content:space-between}label{display:grid;gap:.3rem}input,select,textarea,button{font:inherit;padding:.5rem}a{color:#66384f}table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ded3da}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}section{margin:1.5rem 0}.scroll{overflow:auto}textarea{width:min(80vw,44rem)}button{cursor:pointer}</style>' +
-    '<nav><a href="' + path + '">상담 관리</a><a href="/cdn-cgi/access/logout">로그아웃</a></nav><main><h1>' + escape(title) + '</h1>' + content + '</main></html>',
+    '<nav><a href="' + path + '">상담 관리</a><form method="post" action="/admin/consultations"><button name="action" value="logout">로그아웃</button></form></nav><main><h1>' + escape(title) + '</h1>' + content + '</main></html>',
     { status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }
 
@@ -149,7 +150,30 @@ async function mutate(input, db, id, now, env) {
 }
 
 export async function onRequest({ request, env }) {
-  if (!await authorizeAdmin(request, env)) return new Response("Not found", { status: 404, headers });
+  const enabled = adminKeyAvailable(request, env);
+  const localSession = enabled && await isAdminSession(request, env);
+  const accessIdentity = localSession ? null : await authorizeAdmin(request, env);
+  let form;
+  if (request.method === "POST" && (enabled || accessIdentity)) {
+    form = await readForm(request);
+    if (form instanceof Response) return form;
+    if (form.get("action") === "logout" && (localSession || accessIdentity)) {
+      const location = accessIdentity ? "/cdn-cgi/access/logout" : path;
+      return new Response(null, { status: 303, headers: { ...headers, Location: location, "Set-Cookie": await adminSession(env, false) } });
+    }
+  }
+  if (!localSession && !accessIdentity) {
+    if (!enabled) return new Response("Not found", { status: 404, headers });
+    const login = (failed) => page("관리자 로그인", '<form method="post" action="' + path + '">' +
+      '<label>관리자 접속 키<input name="key" type="password" autocomplete="current-password" required maxlength="64"></label>' +
+      '<button name="action" value="login">로그인</button></form>' + (failed ? '<p role="alert">접속 키를 확인해 주세요.</p>' : ''), failed ? 401 : 200);
+    if (request.method === "GET" && !new URL(request.url).search) return login(false);
+    if (request.method === "POST" && form?.get("action") === "login" && !new URL(request.url).search) {
+      if (!await verifyAdminKey(env, form.get("key"))) return login(true);
+      return new Response(null, { status: 303, headers: { ...headers, Location: path, "Set-Cookie": await adminSession(env) } });
+    }
+    return new Response("Not found", { status: 404, headers });
+  }
   if (!env.CONSULT_DB) return page("일시적으로 사용할 수 없습니다.", "", 503);
   const url = new URL(request.url), id = url.searchParams.get("id");
   if (id !== null && !uuid.test(id)) return page("신청을 찾을 수 없습니다.", "", 404);
@@ -158,8 +182,6 @@ export async function onRequest({ request, env }) {
     const db = env.CONSULT_DB.withSession("first-primary");
     if (request.method === "GET") return id ? await detail(db, id, now, url.searchParams.get("download") === "1") : await list(db, new URLSearchParams(), now);
     if (request.method === "POST") {
-      const form = await readForm(request);
-      if (form instanceof Response) return form;
       return id ? await mutate(form, db, id, now, env) : await list(db, form, now);
     }
     return page("지원하지 않는 요청입니다.", "", 405);
