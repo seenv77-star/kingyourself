@@ -71,8 +71,12 @@ export async function onRequestPost({ request, env }) {
     if (form instanceof Response) return form;
     if (form.getAll("company").some(value => value !== "")) return reply(400, { code: "invalid" });
 
+    const legacyContact = ["contact_type", "when", "contact"];
+    const legacyForm = legacyContact.some(name => form.has(name));
+    const names = [...Object.keys(choices), "story", "nickname", "contact"];
     const fields = {};
-    for (const name of [...Object.keys(choices), "story", "nickname", "contact"]) {
+    for (const name of names) {
+      if (!legacyForm && legacyContact.includes(name)) continue;
       const values = form.getAll(name);
       const value = typeof values[0] === "string" ? values[0].trim() : "";
       const max = name === "story" ? 10000 : 120;
@@ -117,7 +121,7 @@ export async function onRequestPost({ request, env }) {
       const code = "KY-" + Array.from(random, value => value.toString(16).padStart(2, "0")).join("").toUpperCase();
       const result = await db.prepare(
         "INSERT INTO consultations (id, fingerprint, received_at, expires_at, payload, mime, capture, consultation_code, consent_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING"
-      ).bind(id, fingerprint, now.toISOString(), expires, payload, mime, bytes, code, "site-v1").run();
+      ).bind(id, fingerprint, now.toISOString(), expires, payload, mime, bytes, code, legacyForm ? "site-v1" : "site-v2").run();
       if (result.meta.changes === 1) return reply(201, { ok: true, consultationId: code });
       const existing = await db.prepare("SELECT fingerprint, consultation_code, expires_at FROM consultations WHERE id = ?").bind(id).first();
       if (existing) {

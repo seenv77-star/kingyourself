@@ -2153,10 +2153,11 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
         <p data-done-text>아래 접수번호를 복사한 뒤 카카오톡 채널로 전달해 주세요. 접수 내역 확인 후 예약을 안내해 드립니다.</p>
         <div class="done-next">
           <p class="ky-label">접수번호 <strong data-consult-code></strong></p>
-          <button class="btn btn-ghost" type="button" data-consult-copy>접수정보 복사하기</button>
+          <p class="done-hint">닉네임 <strong data-consult-nickname></strong></p>
+          <button class="btn btn-ghost" type="button" data-consult-copy>접수번호·닉네임 복사</button>
           <p class="done-hint" role="status" data-copy-status></p>
           <textarea aria-label="복사할 접수정보" rows="6" data-consult-message readonly hidden></textarea>
-          <a class="btn btn-kakao" data-kakao href="#support"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.95-2.6c.5.06 1.01.1 1.53.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>카카오톡으로 예약 이어가기</a>
+          <a class="btn btn-kakao" data-kakao href="#support"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.95-2.6c.5.06 1.01.1 1.53.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg>카카오톡 채널 바로가기 (상담시간 예약 진행)</a>
           <p class="done-hint">복사한 접수정보를 채팅방에 붙여 넣고 보내 주세요.</p>
         </div>
       </div>
@@ -2171,7 +2172,6 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
       <ol class="af-steps" aria-label="신청 단계">
         <li class="is-on" aria-current="step"><span>상담 고르기</span></li>
         <li><span>사연 쓰기</span></li>
-        <li><span>연락처</span></li>
       </ol>
 
       <!-- 1단계 -->
@@ -2213,6 +2213,12 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
         <p class="err" data-err="topic" hidden>고민 유형을 골라 주세요.</p>
 
         <div class="field">
+          <label for="nickname">닉네임</label>
+          <input id="nickname" name="nickname" type="text" autocomplete="nickname" required>
+          <p class="err" data-err="nickname" hidden>닉네임을 적어 주세요.</p>
+        </div>
+
+        <div class="field">
           <label for="story">사연 <span class="lock"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3M5 10h14v10H5z"/></svg>비공개</span></label>
           <textarea id="story" name="story" rows="7" minlength="20" required aria-describedby="story-help"></textarea>
           <p class="help" id="story-help">자세히 쓸수록 더 정확하게 볼 수 있어요. <br>상대 이름은 가려서 써도 괜찮고, 코치만 볼 수 있어요.</p>
@@ -2235,40 +2241,11 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
           <input id="capture" name="capture" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
           <p class="help">상대의 말투와 흐름을 더 정확하게 볼 수 있어요. <br>이름과 사진은 가려서 올려 주세요.</p>
         </div>
-        <div class="af-actions"><button type="button" class="btn btn-ghost" data-prev>이전</button><button type="button" class="btn btn-pearl" data-next>다음</button></div>
-      </fieldset>
-
-      <!-- 3단계 -->
-      <fieldset class="af-step" data-step="3" hidden>
-        <legend>어디로 안내해 드릴까요?</legend>
-        <div class="field">
-          <label for="nickname">닉네임</label>
-          <input id="nickname" name="nickname" type="text" autocomplete="nickname" required>
-          <p class="err" data-err="nickname" hidden>닉네임을 적어 주세요.</p>
-        </div>
-        <p class="af-label" id="contact-label">연락 방법</p>
-        <div class="seg seg-sm" role="radiogroup" aria-labelledby="contact-label">
-          <label><input type="radio" name="contact_type" value="카카오톡 ID" checked><span>카카오톡 ID</span></label>
-          <label><input type="radio" name="contact_type" value="휴대폰 번호"><span>휴대폰 번호</span></label>
-        </div>
-        <div class="field">
-          <label for="contact" data-contact-label>카카오톡 ID</label>
-          <input id="contact" name="contact" type="text" required autocomplete="off">
-          <p class="err" data-err="contact" hidden>연락받을 카카오톡 ID나 휴대폰 번호를 적어 주세요.</p>
-        </div>
-        <div class="field">
-          <label for="when">상담 희망 시간</label>
-          <select id="when" name="when" required>
-            <option value="">골라 주세요</option>
-            <option>평일 낮</option><option>평일 저녁</option><option>주말 낮</option><option>주말 저녁</option><option>사연 리포트라 상관없어요</option><option>VIP·VVIP라 따로 안내받을게요</option>
-          </select>
-          <p class="err" data-err="when" hidden>상담 희망 시간을 골라 주세요.</p>
-        </div>
         <div class="consent">
           <label class="check"><input type="checkbox" name="consent" value="동의" required><span>개인정보 수집·이용에 동의해요 <small>(필수)</small></span></label>
           <details>
             <summary>수집 항목 보기</summary>
-            <p>수집 항목: 닉네임, 연락처(카카오톡 ID 또는 휴대폰 번호), 사연, 대화 캡처(선택), 상담 희망 시간<br>이용 목적: 상담 신청 확인, 일정 안내, 상담 진행<br>보유 기간: 다음 상담을 이어서 할 수 있도록 마지막 상담일로부터 1년간 보관한 뒤 파기해요. <br>원하시면 언제든 바로 삭제해 드려요. <br>동의하지 않으면 상담 신청이 어려워요.</p>
+            <p>수집 항목: 닉네임, 상담 선택 정보, 사연, 대화 캡처(선택)<br>이용 목적: 상담 신청 확인, 일정 안내, 상담 진행<br>보유 기간: 다음 상담을 이어서 할 수 있도록 마지막 상담일로부터 1년간 보관한 뒤 파기해요. <br>원하시면 언제든 바로 삭제해 드려요. <br>동의하지 않으면 상담 신청이 어려워요.</p>
           </details>
           <p class="err" data-err="consent" hidden>개인정보 수집·이용에 동의해야 신청할 수 있어요.</p>
         </div>
@@ -2277,15 +2254,6 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
       </fieldset>
     </form>
 
-    <div class="apply-receipt" data-apply-receipt hidden>
-      <h3>보내 주신 신청</h3>
-      <dl data-receipt-list></dl>
-      <ol class="next-steps">
-        <li><b>카카오톡 채널에 닉네임 남기기</b><span>지금 남겨 주시면 가장 빨라요.</span></li>
-        <li><b>일정·결제 안내</b><span>정예나 코치가 사연을 확인하고 예약 가능한 일정과 결제 방법을 안내해 드려요.</span></li>
-        <li><b>상담</b><span>약속한 시간에 만나요. <br>전화 상담 후에는 성향 정리를 보내 드려요.</span></li>
-      </ol>
-    </div>
   </section>
   </div>
 </main>
@@ -2323,7 +2291,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
     <details>
       <summary>개인정보 처리 안내</summary>
       <ul>
-        <li>신청할 때 받은 연락처와 사연은 상담 진행에만 사용해요. <br>다음 상담을 이어서 할 수 있도록 마지막 상담일로부터 1년간 보관한 뒤 파기하고, <br>원하시면 언제든 바로 삭제해 드려요.</li>
+        <li>신청할 때 받은 닉네임과 사연은 상담 진행에만 사용해요. <br>다음 상담을 이어서 할 수 있도록 마지막 상담일로부터 1년간 보관한 뒤 파기하고, <br>원하시면 언제든 바로 삭제해 드려요.</li>
         <li>사연은 어떤 경우에도 외부에 공개하거나 다른 용도로 쓰지 않아요.</li>
       </ul>
     </details>
@@ -2476,7 +2444,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
         <h3 class="qa-title" id="q-call-t">전화 상담은 <br>어떻게 진행되나요?</h3>
         <p class="qa-lead">예약한 시간에 정예나 코치와 1:1로 통화해요. <br>미리 읽은 사연을 바탕으로, <br>두 사람의 성향과 관계의 흐름을 함께 짚어요.</p>
         <ol class="qa-timeline qa-timeline-sm">
-          <li><b>예약 시간에 통화 시작</b><span>신청할 때 남겨 주신 연락처로 연결해요.</span></li>
+          <li><b>예약 시간에 통화 시작</b><span>카카오톡 채널에서 예약할 때 안내받은 방식으로 연결해요.</span></li>
           <li><b>사연을 바탕으로 깊이 이야기하기</b><span>공감 상담이라면 충분히 듣고, <br>현실 코칭이라면 지금 할 행동을 구체적으로 정해요.</span></li>
           <li><b>성향 정리 받기</b><span>통화가 끝나면 간단한 성향 파악과 코치가 느낀 점을 정리해 보내 드려요.</span></li>
         </ol>
@@ -2931,7 +2899,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
   if (/^#q-/.test(location.hash)) qaShow(location.hash.slice(1));
 
   /* =========================================================
-     비공개 상담 신청 (3단계)
+     비공개 상담 신청 (2단계)
      ========================================================= */
   var form = $("[data-apply-form]");
   var steps = $$(".af-step", form);
@@ -2947,17 +2915,6 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
       goStep(0, false);
       if (location.hash === "#apply") routeView(); else location.hash = "#apply";
       setTimeout(function () { (r || $('input[name="style"]', form)).focus({ preventScroll: true }); }, reduce ? 0 : 500);
-    });
-  });
-
-  // 연락 방법에 따라 입력칸 바꾸기
-  var contact = $("#contact"), contactLabel = $("[data-contact-label]");
-  $$('input[name="contact_type"]', form).forEach(function (r) {
-    r.addEventListener("change", function () {
-      var phone = r.value === "휴대폰 번호" && r.checked;
-      contactLabel.textContent = phone ? "휴대폰 번호" : "카카오톡 ID";
-      contact.inputMode = phone ? "tel" : "text";
-      contact.autocomplete = phone ? "tel" : "off";
     });
   });
 
@@ -2981,15 +2938,10 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
     if (i === 0) { radio("plan"); radio("style"); }
     if (i === 1) {
       radio("topic");
-      var s = $("#story");
-      if (s.value.trim().length < 20) { showErr("story"); bad.push(s); }
-    }
-    if (i === 2) {
       var n = $("#nickname");
       if (!n.value.trim()) { showErr("nickname"); bad.push(n); }
-      if (!contact.value.trim()) { showErr("contact"); bad.push(contact); }
-      var w = $("#when");
-      if (!w.value) { showErr("when"); bad.push(w); }
+      var s = $("#story");
+      if (s.value.trim().length < 20) { showErr("story"); bad.push(s); }
       var c = $('input[name="consent"]', form);
       if (!c.checked) { showErr("consent"); bad.push(c); }
     }
@@ -3067,7 +3019,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("[data-submit]", form);
-    if (btn.disabled || stepIdx !== 2) return;
+    if (btn.disabled || stepIdx !== steps.length - 1) return;
     for (var i = 0; i < steps.length; i++) {
       if (!validate(i)) { goStep(i, false); validate(i); return; }
     }
@@ -3076,16 +3028,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
     btn.disabled = true; btn.textContent = "보내는 중";
     var done = function () {
       var head = $("[data-apply-head]"), ok = $("[data-apply-done]");
-      var rows = [["상담", "plan"], ["스타일", "style"], ["고민 유형", "topic"], ["닉네임", "nickname"], ["희망 시간", "when"]];
-      var list = $("[data-receipt-list]");
-      list.innerHTML = "";
-      rows.forEach(function (r) {
-        var d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
-        dt.textContent = r[0]; dd.textContent = receiptValues[r[1]] || ""; d.appendChild(dt); d.appendChild(dd); list.appendChild(d);
-      });
-      var receipt = $("[data-apply-receipt]");
-      form.hidden = true; receipt.hidden = false;
-      if (window.gsap && !reduce) gsap.from(receipt, { opacity: 0, y: 30, duration: .9, ease: "power3.out", delay: .35, clearProps: "all" });
+      form.hidden = true;
       if (window.gsap && !reduce) {
         gsap.to(head, { autoAlpha: 0, y: -16, duration: .35, ease: "power2.in", onComplete: function () {
           head.hidden = true; ok.hidden = false;
@@ -3098,7 +3041,7 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
     var body = new FormData(form);
     var capture = body.get("capture");
     if (capture && !capture.name && !capture.size) body.delete("capture");
-    var receiptValues = Object.fromEntries(body);
+    var nickname = String(body.get("nickname")).trim().replace(/[\r\n]+/g, " ");
     Promise.resolve().then(async function () {
       var id = submissionId || (submissionId = crypto.randomUUID());
       if (capture && capture.size > 1024 * 1024) throw new Error("size");
@@ -3114,13 +3057,14 @@ html.tone-js .qa-view:has(.qa:target):not(.is-open) { display: none; }
       if (!response.ok || result.ok !== true) throw new Error(result.code || "unavailable");
       if (typeof result.consultationId !== "string" || !/^KY-[A-F0-9]{16,32}$/.test(result.consultationId)) throw new Error("unavailable");
       $("[data-consult-code]").textContent = result.consultationId;
-      $("[data-consult-message]").value = ["안녕하세요. KING YOURSELF 상담을 신청했습니다.", "", "접수번호: " + result.consultationId, "닉네임: " + receiptValues.nickname.trim().replace(/[\r\n]+/g, " "), "", "상담 일정 안내 부탁드립니다."].join("\n");
-      done(receiptValues);
+      $("[data-consult-nickname]").textContent = nickname;
+      $("[data-consult-message]").value = ["안녕하세요. KING YOURSELF 상담을 신청했습니다.", "", "접수번호: " + result.consultationId, "닉네임: " + nickname, "", "상담 일정 안내 부탁드립니다."].join("\n");
+      done();
     }).catch(function (error) {
       var messages = {
         size: "첨부 이미지는 1MB 이하로 올려 주세요.",
         image: "PNG, JPG, WebP 또는 GIF 이미지를 올려 주세요.",
-        field: "입력값을 확인해 주세요. 사연은 20~10,000자, 닉네임과 연락처는 120자 이내로 입력해 주세요.",
+        field: "입력값을 확인해 주세요. 사연은 20~10,000자, 닉네임은 120자 이내로 입력해 주세요.",
         challenge: "보안 확인이 완료되지 않았어요. 잠시 후 다시 보내 주세요."
       };
       sendErr.dataset.failure = ["size", "image", "field", "challenge", "upload_read", "verify_unavailable", "storage_unavailable", "unavailable", "duplicate"].includes(error.message) ? error.message : "transport";

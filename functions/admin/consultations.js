@@ -57,15 +57,12 @@ async function list(db, filters, now) {
     where.push("(received_at, id) < (?, ?)");
     args.push(before, beforeId);
   }
-  const query = "SELECT id, consultation_code, received_at, status, json_extract(payload, '$.nickname') AS nickname, " +
-    "json_extract(payload, '$.plan') AS plan, json_extract(payload, '$.contact_type') AS contact_type, " +
-    "json_extract(payload, '$.when') AS schedule FROM consultations WHERE " +
+  const query = "SELECT id, received_at, json_extract(payload, '$.nickname') AS nickname FROM consultations WHERE " +
     where.join(" AND ") + " ORDER BY received_at DESC, id DESC LIMIT 51";
   const { results } = await db.prepare(query).bind(...args).all();
   const rows = results.slice(0, 50).map(row =>
-    '<tr><td><a href="?id=' + encodeURIComponent(row.id) + '">' + escape(row.consultation_code) +
-    '</a></td><td>' + [koreaDate(row.received_at), row.nickname, row.plan, row.contact_type, row.schedule, statuses[row.status]]
-      .map(escape).join("</td><td>") + "</td></tr>").join("");
+    '<tr><td><a href="?id=' + encodeURIComponent(row.id) + '">' +
+    escape(row.nickname?.trim() || "닉네임 없음") + "</a></td></tr>").join("");
   const last = results[49];
   return page("상담 신청 목록", '<form id="filters" method="post">' +
     '<label>접수번호<input name="code" maxlength="35" value="' + escape(code) + '"></label>' +
@@ -73,9 +70,7 @@ async function list(db, filters, now) {
     '<label>신청 날짜<input type="date" name="date" value="' + escape(date) + '"></label>' +
     '<label>상담 유형<input name="plan" maxlength="120" value="' + escape(plan) + '"></label>' +
     '<label>진행 상태<select name="status"><option value="">전체</option>' + options(status) +
-    '</select></label><button>검색</button></form><section class="scroll"><table><thead><tr>' +
-    ["접수번호", "신청 날짜 (한국시간)", "닉네임", "상담 유형", "연락 방식", "희망 일정", "상태"].map(label => "<th>" + label + "</th>").join("") +
-    "</tr></thead><tbody>" + (rows || '<tr><td colspan="7">신청 내역이 없습니다.</td></tr>') +
+    '</select></label><button>검색</button></form><section class="scroll"><table><thead><tr><th scope="col">닉네임</th></tr></thead><tbody>' + (rows || '<tr><td>신청 내역이 없습니다.</td></tr>') +
     '</tbody></table></section>' + (results.length > 50 ? '<button type="submit" form="filters" name="before" value="' + escape(last.received_at + '|' + last.id) + '">다음 50건</button>' : ''));
 }
 

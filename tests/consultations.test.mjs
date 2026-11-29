@@ -10,9 +10,8 @@ const origin = "https://example.test";
 const path = "/admin/consultations";
 const legacyId = "aaaaaaaa-0000-4000-8000-000000000001";
 const defaultData = {
-  plan: "사연 리포트 15,000원", style: "공감 상담", topic: "기타", contact_type: "카카오톡 ID",
-  when: "평일 낮", consent: "동의", story: "가상의 사연입니다. <script>fictional marker only</script>",
-  nickname: "테스트 <img>", contact: "fictional-test"
+  plan: "사연 리포트 15,000원", style: "공감 상담", topic: "기타", consent: "동의", story: "가상의 사연입니다. <script>fictional marker only</script>",
+  nickname: "테스트 <img>"
 };
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5i0AAAAASUVORK5CYII=", "base64");
 
@@ -97,6 +96,10 @@ test("migration, submission, admin boundary, data lifecycle", async t => {
     assert.equal(response.status, 201);
     code = (await response.json()).consultationId;
     assert.match(code, /^KY-[A-F0-9]{16}$/);
+    const saved = sql.prepare("SELECT payload, consent_version FROM consultations WHERE id = ?").get(id);
+    assert.equal(saved.consent_version, "site-v2");
+    assert.equal(Object.hasOwn(JSON.parse(saved.payload), "contact"), false);
+    assert.equal((await submit({ fields: { contact: "legacy", when: "평일 낮", contact_type: "카카오톡 ID" } })).status, 201);
     const retry = await submit({ id, file: png });
     assert.equal(retry.status, 200);
     assert.equal((await retry.json()).consultationId, code);
@@ -131,7 +134,8 @@ test("migration, submission, admin boundary, data lifecycle", async t => {
 
   await t.test("filtered list, escaped detail and protected attachment", async () => {
     const list = await admin({ body: new URLSearchParams({ code }) });
-    assert.match(await list.text(), new RegExp(code));
+    const listing = (await list.text()).match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+    assert.equal(listing, '<tr><td><a href="?id=' + id + '">테스트 &lt;img&gt;</a></td></tr>');
     const noMatch = await admin({ body: new URLSearchParams({ code: "' OR 1=1 --" }) });
     assert.match(await noMatch.text(), /신청 내역이 없습니다/);
     const detail = await admin({ query: "?id=" + id });
